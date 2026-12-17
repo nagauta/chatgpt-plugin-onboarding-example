@@ -36,13 +36,13 @@
   <ol>
     <li>
       <h2>1. 追加する</h2>
-      <p>次のプロンプトをChatGPTデスクトップのチャットで送信してください。コマンドの実行を確認されたら、内容を見て許可します。</p>
+      <p>次のプロンプトをChatGPTデスクトップのCodexで送信してください。コマンドの実行を確認されたら、内容を見て許可します。</p>
       <pre id="setup"></pre>
       <div class="actions">
         <a class="button" id="install">ChatGPTに追加</a>
         <button type="button" id="copy" aria-live="polite">プロンプトをコピー</button>
       </div>
-      <p class="sub">「ChatGPTに追加」を押すと、プロンプトが入力された新しいチャットが開きます。自動では送信されません。</p>
+      <p class="sub">「ChatGPTに追加」を押すと、プロンプトが入力された新しいチャットがCodexで開きます。自動では送信されません。</p>
     </li>
     <li>
       <h2>2. 試す</h2>
@@ -69,7 +69,8 @@
   };
 
   const pluginId = `${config.plugin}@${config.marketplace}`;
-  const newChat = (prompt) => `codex://new?prompt=${encodeURIComponent(prompt)}`;
+  // mode=codex はCodex側で開くための指定。公式ドキュメントには載っていない
+  const newChat = (prompt) => `codex://new?mode=codex&prompt=${encodeURIComponent(prompt)}`;
 
   const setupPrompt = `${config.displayName}のプラグインを追加してください。次の2つのコマンドを順に実行してください。
 
