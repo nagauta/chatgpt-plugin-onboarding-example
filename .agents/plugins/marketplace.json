@@ -1,0 +1,20 @@
+{
+  "name": "plugin-onboarding-example",
+  "interface": {
+    "displayName": "Plugin Onboarding Example"
+  },
+  "plugins": [
+    {
+      "name": "meeting-minutes",
+      "source": {
+        "source": "local",
+        "path": "./plugins/meeting-minutes"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

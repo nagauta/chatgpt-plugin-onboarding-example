@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "meeting-minutes",
+  "version": "0.1.0",
+  "description": "会議のメモを決まった形の議事録に整えます。",
+  "keywords": ["meeting", "minutes", "notes"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "議事録フォーマッター",
+        "shortDescription": "メモを決まった形の議事録に整えます",
+        "longDescription": "箇条書きや走り書きの会議メモを、概要・議論・決定事項・TODO・未決事項に分けた議事録に整えます。メモにない内容は補わず「未記載」と示します。",
+        "developerName": "Plugin Onboarding Example",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "このメモを議事録に整えてください。"
+        ]
+      }
+    }
+  }
+}

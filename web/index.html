@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>議事録フォーマッターをChatGPTに追加</title>
+<style>
+  :root { color-scheme: light dark; --fg: #1c1c1e; --sub: #5f6168; --bg: #fff; --box: #f3f3f5; --line: #d9d9de; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #f2f2f4; --sub: #a5a7ae; --bg: #18181a; --box: #27272a; --line: #3d3d42; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.8 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 56px 20px; }
+  h1 { font-size: 28px; line-height: 1.4; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--sub); font-size: 14px; }
+  ol { padding: 0; margin: 32px 0; list-style: none; }
+  li { padding: 24px 0; border-top: 1px solid var(--line); }
+  pre { margin: 0 0 16px; padding: 14px; background: var(--box); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.8 ui-monospace, monospace; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .button, button { display: inline-block; font: inherit; font-weight: 600; border-radius: 8px; cursor: pointer; text-decoration: none; border: 1px solid var(--fg); }
+  .button, button { padding: 8px 20px; }
+  .button { background: var(--fg); color: var(--bg); }
+  button { background: transparent; color: var(--fg); }
+  :focus-visible { outline: 3px solid #4c8dff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>議事録フォーマッター</h1>
+  <p>会議のメモを、決まった形の議事録に整えるChatGPTプラグインです。</p>
+  <p class="sub">ChatGPTデスクトップアプリが必要です。</p>
+
+  <ol>
+    <li>
+      <h2>1. 追加する</h2>
+      <p>次のプロンプトをChatGPTデスクトップのチャットで送信してください。コマンドの実行を確認されたら、内容を見て許可します。</p>
+      <pre id="setup"></pre>
+      <div class="actions">
+        <a class="button" id="install">ChatGPTに追加</a>
+        <button type="button" id="copy" aria-live="polite">プロンプトをコピー</button>
+      </div>
+      <p class="sub">「ChatGPTに追加」を押すと、プロンプトが入力された新しいチャットが開きます。自動では送信されません。</p>
+    </li>
+    <li>
+      <h2>2. 試す</h2>
+      <p>ChatGPTデスクトップを再起動してから押してください。サンプルのメモが入力された新しいチャットが開きます。</p>
+      <a class="button" id="try">試す</a>
+    </li>
+  </ol>
+</main>
+
+<script>
+  // 自分のプラグインで使うときは、ここを書き換える
+  const config = {
+    source: "nagauta/chatgpt-plugin-onboarding-example", // GitHubの owner/repo。手元で試すときは絶対パス
+    marketplace: "plugin-onboarding-example",          // marketplace.json の name
+    plugin: "meeting-minutes",                         // plugin.json の name
+    displayName: "議事録フォーマッター",
+    samplePrompt: `このメモを議事録に整えてください。
+
+5/12 定例 佐藤 田中 鈴木
+- 新しい申込フォーム、入力項目多すぎとの声。減らす方向で決定
+- どの項目消すかは未定。田中が案を金曜までに
+- 公開日は6月頭がよさそう?
+- ヘルプページ直す 誰か`,
+  };
+
+  const pluginId = `${config.plugin}@${config.marketplace}`;
+  const newChat = (prompt) => `codex://new?prompt=${encodeURIComponent(prompt)}`;
+
+  const setupPrompt = `${config.displayName}のプラグインを追加してください。次の2つのコマンドを順に実行してください。
+
+codex plugin marketplace add ${config.source}
+codex plugin add ${pluginId}
+
+失敗したら、別の方法は試さずにエラー内容を教えてください。成功したら、ChatGPTデスクトップの再起動を案内してください。`;
+
+  document.getElementById("setup").textContent = setupPrompt;
+  document.getElementById("install").href = newChat(setupPrompt);
+  document.getElementById("try").href =
+    newChat(`[@${config.displayName}](plugin://${pluginId}) ${config.samplePrompt}`);
+
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(setupPrompt);
+      copy.textContent = "コピーしました";
+    } catch {
+      getSelection().selectAllChildren(document.getElementById("setup"));
+      copy.textContent = "選択しました";
+    }
+    setTimeout(() => { copy.textContent = "プロンプトをコピー"; }, 2000);
+  });
+</script>
+</body>
+</html>
